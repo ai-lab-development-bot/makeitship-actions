@@ -42,7 +42,6 @@ jobs:
       environment: ${{ inputs.target_environment }}
       target_ref: ${{ inputs.target_ref }}
       deployed_sha: ${{ inputs.target_ref }}
-      allowed_deployers: ${{ vars.PRODUCTION_DEPLOYERS }}
       host: vercel
       vercel_org_id: __VERCEL_ORG_ID__
       vercel_project_id: __VERCEL_PROJECT_ID__
