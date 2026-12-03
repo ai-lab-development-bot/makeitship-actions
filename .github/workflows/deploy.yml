@@ -5,9 +5,8 @@
 # same in every repository and a fix reaches every caller of @v1 at once.
 #
 # Jobs:
-#   guard  — production only: stops the run unless MakeItShip (the
-#            makeitship-release App, or its early-access twin makeitship-release-early) or a
-#            login on the allowed list started it.
+#   guard  — production only: when require_version_tag is set, stops a run whose
+#            ref is not a vX.Y.Z tag. Who started the run is not checked.
 #   deploy — builds and deploys to the host: vercel | netlify | cloudflare.
 #   mark   — writes the deploy markers MakeItShip reads (deploy/{env}/{ts},
 #            deploy/{env}/current). The message format is a contract; do not change it.
@@ -49,7 +48,7 @@ on:
         type: boolean
         default: false
       allowed_deployers:
-        description: GitHub logins allowed to start a production run by hand, comma- or space-separated (the caller passes vars.PRODUCTION_DEPLOYERS).
+        description: Ignored since v1.0.5 (anyone who can run the workflow may deploy production); kept so existing callers that pass it keep working.
         required: false
         type: string
         default: ""
@@ -123,34 +122,23 @@ permissions:
 
 jobs:
   guard:
-    name: Check who started it
+    name: Check the release tag
     if: ${{ inputs.environment == 'production' }}
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Allow only MakeItShip and the allowed list
+      - name: Production deploys run on a release tag
         env:
           ACTOR: ${{ github.triggering_actor }}
-          ALLOWED: ${{ inputs.allowed_deployers }}
           REF: ${{ github.ref }}
           REQUIRE_TAG: ${{ inputs.require_version_tag }}
         run: |
           set -euo pipefail
-          actor="$(printf '%s' "$ACTOR" | tr '[:upper:]' '[:lower:]')"
-          ok=false
-          case "$actor" in makeitship-release\[bot\]|makeitship-release-early\[bot\]) ok=true ;; esac
-          for login in $(printf '%s' "$ALLOWED" | tr ',' ' ' | tr '[:upper:]' '[:lower:]'); do
-            if [ "$login" = "$actor" ]; then ok=true; fi
-          done
-          if [ "$ok" != true ]; then
-            echo "::error title=Production is published with MakeItShip::${ACTOR} is not allowed to start a production deploy. Publish from MakeItShip, or add the login to the PRODUCTION_DEPLOYERS repository variable."
-            exit 1
-          fi
           if [ "$REQUIRE_TAG" = "true" ] && [[ "$REF" != refs/tags/v* ]]; then
             echo "::error title=Production deploys a release tag::This run is on ${REF}. Production deploys run on a vX.Y.Z tag."
             exit 1
           fi
-          echo "Started by ${ACTOR}: allowed."
+          echo "Started by ${ACTOR} on ${REF}."
 
   deploy:
     name: Build and deploy

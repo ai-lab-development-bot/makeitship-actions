@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.5
+
+- The production guard no longer checks who started the run. Before, a production deploy stopped unless MakeItShip's app or a login in the `PRODUCTION_DEPLOYERS` repository variable started it, so a person, or an agent working with their GitHub access, could not deploy production by hand. A production deploy still runs only on a `vX.Y.Z` tag when the caller sets `require_version_tag`. Publish and Roll back from MakeItShip work as before.
+- `allowed_deployers` is ignored, and the templates no longer pass it. An existing caller that passes it keeps working without a change; the `PRODUCTION_DEPLOYERS` variable can be deleted.
+
 ## v1.0.4
 
 - Vercel: the site is built on Vercel (`vercel deploy`), no longer in the runner (`vercel pull` + `vercel build` + `vercel deploy --prebuilt`). A runner build could not read the project's Secret variables — Vercel's default type for Production and Preview — so a value the build needs came out empty without an error; System variables were missing too. Nothing changes in an existing caller.

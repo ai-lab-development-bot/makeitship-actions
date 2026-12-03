@@ -15,7 +15,7 @@ Hosts: **Vercel**, **Netlify**, **Cloudflare Workers**.
 
 `deploy.yml` runs three jobs:
 
-- **guard**: production only. The run stops unless MakeItShip (the `makeitship-release` GitHub App, or `makeitship-release-early`, its early-access App) or a login in the repository variable `PRODUCTION_DEPLOYERS` started it. A production deploy started from MakeItShip must also run on a `vX.Y.Z` tag.
+- **guard**: production only. A production deploy runs on a `vX.Y.Z` tag; a run on any other ref stops. Anyone who can run the workflow may start it: MakeItShip's Publish, a person, or an agent working with their GitHub access.
 - **deploy**: builds the site and deploys it to the host.
 - **mark**: writes the deploy markers MakeItShip reads (`deploy/{env}/{timestamp}` and the moving `deploy/{env}/current`). They give MakeItShip the live version and Roll back.
 
@@ -32,9 +32,8 @@ A repository that needs its own deploy step keeps it and calls `guard.yml` befor
    | Netlify | `NETLIFY_AUTH_TOKEN` | `netlify_site_id`, `output_dir` |
    | Cloudflare | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | the Worker name; each environment deploys `<name>-staging` or `<name>-production` |
 
-3. Optional: set the repository variable `PRODUCTION_DEPLOYERS` to the GitHub logins, comma-separated, of the people who may deploy production by hand.
-4. Turn off the host's own Git deploys for production, so production changes only through these workflows. The host can keep building previews.
-5. Merge the callers, then run **Bootstrap Deploy Markers** once for `production`.
+3. Turn off the host's own Git deploys for production, so production changes only through these workflows. The host can keep building previews.
+4. Merge the callers, then run **Bootstrap Deploy Markers** once for `production`.
 
 Settings the callers rely on: each calling job grants `contents: write` (the markers are git tags), and each environment has its own concurrency group (`deploy-staging`, `deploy-production`). The templates already carry both.
 

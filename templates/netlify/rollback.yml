@@ -42,7 +42,6 @@ jobs:
       environment: ${{ inputs.target_environment }}
       target_ref: ${{ inputs.target_ref }}
       deployed_sha: ${{ inputs.target_ref }}
-      allowed_deployers: ${{ vars.PRODUCTION_DEPLOYERS }}
       host: netlify
       netlify_site_id: __NETLIFY_SITE_ID__
       output_dir: __OUTPUT_DIR__

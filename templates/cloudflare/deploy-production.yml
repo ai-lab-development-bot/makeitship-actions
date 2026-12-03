@@ -32,7 +32,6 @@ jobs:
       environment: production
       version: ${{ inputs.tag }}
       require_version_tag: true
-      allowed_deployers: ${{ vars.PRODUCTION_DEPLOYERS }}
       host: cloudflare
       cloudflare_worker_name: __WORKER_NAME__-production
     secrets:

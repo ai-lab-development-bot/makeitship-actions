@@ -32,7 +32,6 @@ jobs:
       environment: production
       version: ${{ inputs.tag }}
       require_version_tag: true
-      allowed_deployers: ${{ vars.PRODUCTION_DEPLOYERS }}
       host: netlify
       netlify_site_id: __NETLIFY_SITE_ID__
       output_dir: __OUTPUT_DIR__
